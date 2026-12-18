@@ -26,7 +26,7 @@ function aggiornaScuole($file, $blocco) {
 
     // Il nome contiene anno scolastico e data di pubblicazione.
     $versione = max($versioni[0]);
-    // La copia inclusa in sample/scuole.txt proviene da questa pubblicazione.
+    // La copia inclusa in database/scuole.txt proviene da questa pubblicazione.
     $inclusa = 'SCUANAGRAFESTAT20262720260901.csv';
     $locale = is_file($file) ? stream_get_contents($blocco) : $inclusa;
     if ($versione <= $locale) {
@@ -74,8 +74,8 @@ function aggiornaScuole($file, $blocco) {
 }
 
 function elencoScuole() {
-    $base = __DIR__ . '/../sample/scuole.txt';
-    $file = $base . '.cache';
+    $base = __DIR__ . '/../database/scuole.txt';
+    $file = sys_get_temp_dir() . '/registro_scuole_' . md5(__DIR__) . '.cache';
     $controllo = $file . '.versione';
 
     // Una sola richiesta esegue il controllo, anche se si digita velocemente.
