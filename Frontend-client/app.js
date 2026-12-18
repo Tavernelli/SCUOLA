@@ -19,7 +19,9 @@ function mostraArea(aperta) {
 async function api(percorso, dati) {
     const headers = { 'Content-Type': 'application/json' };
     const token = sessionStorage.getItem('token');
-    if (token) headers.Authorization = 'Bearer ' + token;
+    if (token) {
+        headers.Authorization = 'Bearer ' + token;
+    }
 
     const risposta = await fetch('../api/v1/' + percorso, {
         method: dati ? 'POST' : 'GET',
@@ -27,8 +29,12 @@ async function api(percorso, dati) {
         body: JSON.stringify(dati)
     });
     const risultato = await risposta.json();
-    if (risposta.status === 401) mostraArea(false);
-    if (!risposta.ok) throw new Error(risultato.message);
+    if (risposta.status === 401) {
+        mostraArea(false);
+    }
+    if (!risposta.ok) {
+        throw new Error(risultato.message);
+    }
     return risultato;
 }
 
@@ -54,21 +60,29 @@ scuola.oninput = async () => {
     const testo = scuola.value;
     const lista = document.querySelector('#scuole');
     lista.replaceChildren();
-    if (testo.length < 3) return;
+    if (testo.length < 3) {
+        return;
+    }
     try {
         const dati = await api('scuole.php?search=' + encodeURIComponent(testo));
-        if (testo !== scuola.value) return;
+        if (testo !== scuola.value) {
+            return;
+        }
         for (const nome of dati.scuole) lista.append(new Option(nome, nome));
     } catch (errore) {
         segnala(errore);
     }
 };
 
-account.onsubmit = async evento => {
+account.onsubmit = async (evento) => {
     evento.preventDefault();
-    const dati = Object.fromEntries(new FormData(account));
+    const dati = {
+        email: account.elements.email.value,
+        password: account.elements.password.value
+    };
     try {
         if (registrazione) {
+            dati.scuola = scuola.value;
             const risposta = await api('register.php', dati);
             cambiaModulo();
             account.elements.password.value = '';
@@ -90,14 +104,16 @@ async function modificaClasse(percorso, dati) {
     try {
         const risposta = await api(percorso, dati);
         avviso.textContent = risposta.message;
-        if (percorso === 'crea_classe.php') nuova.reset();
+        if (percorso === 'crea_classe.php') {
+            nuova.reset();
+        }
         await caricaClassi();
     } catch (errore) {
         segnala(errore);
     }
 }
 
-nuova.onsubmit = evento => {
+nuova.onsubmit = (evento) => {
     evento.preventDefault();
     modificaClasse('crea_classe.php', { nome_classe: nuova.elements.nome_classe.value });
 };
@@ -113,23 +129,33 @@ async function caricaClassi() {
     const dati = await api('classi_docente.php');
     const lista = document.querySelector('#classi');
     lista.replaceChildren();
-    if (!dati.classi.length) lista.textContent = 'Aggiungi la tua prima classe.';
+    if (!dati.classi.length) {
+        lista.textContent = 'Aggiungi la tua prima classe.';
+    }
     for (const classe of dati.classi) {
         const id = classe.id_classe;
         const riga = document.createElement('li');
         const nome = document.createElement('span');
         nome.textContent = classe.nome_classe;
         riga.append(nome);
-        riga.append(pulsante('Gestisci alunni (' + classe.numero_alunni + ')', () => apriRegistro(classe)));
-        riga.append(pulsante('Rinomina', () => {
-            const nome = prompt('Nuovo nome della classe', classe.nome_classe);
-            if (nome) modificaClasse('rinomina_classe.php', { id_classe: id, nome_classe: nome });
-        }));
-        riga.append(pulsante('Elimina', () => {
-            if (confirm('Eliminare ' + classe.nome_classe + ' e i suoi alunni?')) {
-                modificaClasse('elimina_classe.php', { id_classe: id });
-            }
-        }));
+        riga.append(
+            pulsante('Gestisci alunni (' + classe.numero_alunni + ')', () => apriRegistro(classe))
+        );
+        riga.append(
+            pulsante('Rinomina', () => {
+                const nome = prompt('Nuovo nome della classe', classe.nome_classe);
+                if (nome) {
+                    modificaClasse('rinomina_classe.php', { id_classe: id, nome_classe: nome });
+                }
+            })
+        );
+        riga.append(
+            pulsante('Elimina', () => {
+                if (confirm('Eliminare ' + classe.nome_classe + ' e i suoi alunni?')) {
+                    modificaClasse('elimina_classe.php', { id_classe: id });
+                }
+            })
+        );
         lista.append(riga);
     }
 }
@@ -180,32 +206,45 @@ function apriRegistro(classe) {
 async function caricaAlunni() {
     const id = classeAttiva;
     const dati = await api('alunni_classe.php?id_classe=' + id);
-    if (id !== classeAttiva) return;
+    if (id !== classeAttiva) {
+        return;
+    }
     elenco.replaceChildren();
-    if (!dati.alunni.length) elenco.textContent = 'Nessun alunno inserito.';
+    if (!dati.alunni.length) {
+        elenco.textContent = 'Nessun alunno inserito.';
+    }
     for (const alunno of dati.alunni) {
         const riga = document.createElement('li');
         const nome = document.createElement('span');
         nome.textContent = alunno.cognome + ' ' + alunno.nome;
         riga.append(nome);
-        riga.append(pulsante('Modifica', () => {
-            preparaModuloAlunno(alunno);
-            modulo.elements.nome.focus();
-        }));
-        riga.append(pulsante('Elimina', () => {
-            if (confirm('Eliminare ' + nome.textContent + '?')) {
-                aggiornaAlunni({ azione: 'elimina', id_alunno: alunno.id_alunno });
-            }
-        }));
+        riga.append(
+            pulsante('Modifica', () => {
+                preparaModuloAlunno(alunno);
+                modulo.elements.nome.focus();
+            })
+        );
+        riga.append(
+            pulsante('Elimina', () => {
+                if (confirm('Eliminare ' + nome.textContent + '?')) {
+                    aggiornaAlunni({ azione: 'elimina', id_alunno: alunno.id_alunno });
+                }
+            })
+        );
         elenco.append(riga);
     }
 }
 
-modulo.onsubmit = evento => {
+modulo.onsubmit = (evento) => {
     evento.preventDefault();
-    const dati = Object.fromEntries(new FormData(modulo));
+    const dati = {
+        nome: modulo.elements.nome.value,
+        cognome: modulo.elements.cognome.value
+    };
     dati.azione = inModifica ? 'modifica' : 'aggiungi';
-    if (inModifica) dati.id_alunno = inModifica.id_alunno;
+    if (inModifica) {
+        dati.id_alunno = inModifica.id_alunno;
+    }
     aggiornaAlunni(dati);
 };
 
@@ -214,9 +253,12 @@ async function aggiornaAlunni(dati) {
     salva.disabled = true;
     try {
         const risposta = await api('alunni_classe.php', dati);
-        if (classeAttiva !== dati.id_classe) return;
+        if (classeAttiva !== dati.id_classe) {
+            return;
+        }
         avviso.textContent = risposta.message;
-        if (dati.azione !== 'elimina' || inModifica?.id_alunno === dati.id_alunno) {
+        const alunnoSelezionato = inModifica && inModifica.id_alunno === dati.id_alunno;
+        if (dati.azione !== 'elimina' || alunnoSelezionato) {
             preparaModuloAlunno();
             modulo.elements.nome.focus();
         }

@@ -105,7 +105,7 @@ Il browser invia una POST a `alunni_classe.php` con `id_classe` e un campo `azio
 
 Alla prima ricerca di almeno tre lettere e poi ogni sette giorni, [scuole.php](includes/scuole.php) controlla il [catalogo delle scuole statali del Ministero dell’Istruzione e del Merito](https://dati.istruzione.it/opendata/opendata/catalog/SCUANAGRAFESTAT) (SCUANAGRAFESTAT, licenza IODL 2.0). Se trova una nuova versione scarica il CSV, estrae i nomi degli istituti di riferimento e rimuove i duplicati. La ricerca avviene sul computer locale. Il testo digitato resta sul server del progetto.
 
-Servono cURL per PHP, accesso a Internet e permessi di scrittura nella cartella `sample`. I file `scuole.txt.cache*` sono locali e Git li ignora. Per forzare un controllo elimina solo `sample/scuole.txt.cache.controllo` e ripeti la ricerca.
+Servono cURL per PHP, accesso a Internet e permessi di scrittura nella cartella `sample`. I file `scuole.txt.cache*` sono locali e Git li ignora. Per forzare un controllo elimina solo `sample/scuole.txt.cache.versione` e ripeti la ricerca.
 
 Se il portale non risponde, il sito usa l’ultimo elenco disponibile. La [copia inclusa](sample/scuole.txt) contiene 7.559 nomi distinti per il 2026/27, dati al 1° settembre 2026. Puoi anche scrivere una scuola assente dall'elenco.
 

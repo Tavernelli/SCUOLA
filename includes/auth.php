@@ -2,7 +2,9 @@
 require_once __DIR__ . '/api.php';
 
 function base64url($testo) {
-    return rtrim(strtr(base64_encode($testo), '+/', '-_'), '=');
+    $base64 = base64_encode($testo);
+    $testoUrl = strtr($base64, '+/', '-_');
+    return rtrim($testoUrl, '=');
 }
 
 function intestazione() {
@@ -19,7 +21,7 @@ function creaToken($id) {
         'sub' => (string) $id,
         'iat' => time(),
         'exp' => time() + 3600,
-        'jti' => bin2hex(random_bytes(16))
+        'jti' => bin2hex(random_bytes(16)),
     ];
     $testo = intestazione() . '.' . base64url(json_encode($dati));
     return $testo . '.' . firma($testo);
@@ -27,22 +29,34 @@ function creaToken($id) {
 
 function docente() {
     $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-    if (!str_starts_with($header, 'Bearer ')) errore('Accedi per continuare', 401);
+    if (!str_starts_with($header, 'Bearer ')) {
+        errore('Accedi per continuare', 401);
+    }
 
     $token = substr($header, 7);
     $parti = explode('.', $token);
-    if (count($parti) !== 3) errore('Token non valido', 401);
+    if (count($parti) !== 3) {
+        errore('Token non valido', 401);
+    }
+    // Controlliamo la firma prima di usare i dati del docente.
     [$tipo, $payload, $firma] = $parti;
     if ($tipo !== intestazione() || !hash_equals(firma("$tipo.$payload"), $firma)) {
         errore('Firma non valida', 401);
     }
 
-    $dati = json_decode(base64_decode(strtr($payload, '-_', '+/')), true);
-    if (($dati['exp'] ?? 0) <= time()) errore('Accesso scaduto', 401);
+    $base64 = strtr($payload, '-_', '+/');
+    $json = base64_decode($base64);
+    $dati = json_decode($json, true);
+    if (($dati['exp'] ?? 0) <= time()) {
+        errore('Accesso scaduto', 401);
+    }
 
     // Il database permette di revocare il token anche prima della scadenza.
-    $utente = query('SELECT id_docente, token FROM docenti WHERE id_docente = ?', [$dati['sub']])->fetch();
-    if (!$utente || !hash_equals((string) $utente['token'], hash('sha256', $token))) {
+    $utente = query('SELECT id_docente, token FROM docenti WHERE id_docente = ?', [
+        $dati['sub'],
+    ])->fetch();
+    $hashToken = hash('sha256', $token);
+    if (!$utente || !hash_equals((string) $utente['token'], $hashToken)) {
         errore('Accesso revocato', 401);
     }
     return $utente;
