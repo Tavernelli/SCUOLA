@@ -86,11 +86,11 @@ account.onsubmit = async evento => {
     }
 };
 
-async function modifica(percorso, dati) {
+async function modificaClasse(percorso, dati) {
     try {
         const risposta = await api(percorso, dati);
         avviso.textContent = risposta.message;
-        if (percorso === 'new_classe.php') nuova.reset();
+        if (percorso === 'crea_classe.php') nuova.reset();
         await caricaClassi();
     } catch (errore) {
         segnala(errore);
@@ -99,7 +99,7 @@ async function modifica(percorso, dati) {
 
 nuova.onsubmit = evento => {
     evento.preventDefault();
-    modifica('new_classe.php', { nome_classe: nuova.elements.nome_classe.value });
+    modificaClasse('crea_classe.php', { nome_classe: nuova.elements.nome_classe.value });
 };
 
 function pulsante(testo, azione) {
@@ -110,24 +110,24 @@ function pulsante(testo, azione) {
 }
 
 async function caricaClassi() {
-    const dati = await api('classi_master.php');
+    const dati = await api('classi_docente.php');
     const lista = document.querySelector('#classi');
     lista.replaceChildren();
     if (!dati.classi.length) lista.textContent = 'Aggiungi la tua prima classe.';
     for (const classe of dati.classi) {
-        const id = classe.id_gruppoClasse;
+        const id = classe.id_classe;
         const riga = document.createElement('li');
         const nome = document.createElement('span');
         nome.textContent = classe.nome_classe;
         riga.append(nome);
-        riga.append(pulsante('Gestisci alunni (' + classe.giocatori + ')', () => apriRegistro(classe)));
+        riga.append(pulsante('Gestisci alunni (' + classe.numero_alunni + ')', () => apriRegistro(classe)));
         riga.append(pulsante('Rinomina', () => {
             const nome = prompt('Nuovo nome della classe', classe.nome_classe);
-            if (nome) modifica('update_classe.php', { id_classe: id, nome_classe: nome });
+            if (nome) modificaClasse('rinomina_classe.php', { id_classe: id, nome_classe: nome });
         }));
         riga.append(pulsante('Elimina', () => {
-            if (confirm('Eliminare ' + classe.nome_classe + ' e i suoi studenti?')) {
-                modifica('delete_classe.php', { id_classe: id });
+            if (confirm('Eliminare ' + classe.nome_classe + ' e i suoi alunni?')) {
+                modificaClasse('elimina_classe.php', { id_classe: id });
             }
         }));
         lista.append(riga);
@@ -143,12 +143,12 @@ const elenco = document.querySelector('#alunni');
 let classeAttiva = null;
 let inModifica = null;
 
-function preparaModulo(studente = null) {
-    inModifica = studente;
-    modulo.elements.nome.value = studente ? studente.nome : '';
-    modulo.elements.cognome.value = studente ? studente.cognome : '';
-    salva.textContent = studente ? 'Salva modifiche' : 'Aggiungi alunno';
-    annulla.hidden = !studente;
+function preparaModuloAlunno(alunno = null) {
+    inModifica = alunno;
+    modulo.elements.nome.value = alunno ? alunno.nome : '';
+    modulo.elements.cognome.value = alunno ? alunno.cognome : '';
+    salva.textContent = alunno ? 'Salva modifiche' : 'Aggiungi alunno';
+    annulla.hidden = !alunno;
 }
 
 function chiudiRegistro() {
@@ -156,7 +156,7 @@ function chiudiRegistro() {
     registro.hidden = true;
     gestioneClassi.hidden = false;
     elenco.replaceChildren();
-    preparaModulo();
+    preparaModuloAlunno();
 }
 
 document.querySelector('#indietro').onclick = () => {
@@ -165,10 +165,10 @@ document.querySelector('#indietro').onclick = () => {
     caricaClassi().catch(segnala);
 };
 
-annulla.onclick = () => preparaModulo();
+annulla.onclick = () => preparaModuloAlunno();
 
 function apriRegistro(classe) {
-    classeAttiva = classe.id_gruppoClasse;
+    classeAttiva = classe.id_classe;
     document.querySelector('#titoloClasse').textContent = 'Classe ' + classe.nome_classe;
     avviso.textContent = '';
     gestioneClassi.hidden = true;
@@ -179,22 +179,22 @@ function apriRegistro(classe) {
 
 async function caricaAlunni() {
     const id = classeAttiva;
-    const dati = await api('studenti_classe.php?id_classe=' + id);
+    const dati = await api('alunni_classe.php?id_classe=' + id);
     if (id !== classeAttiva) return;
     elenco.replaceChildren();
-    if (!dati.studenti.length) elenco.textContent = 'Nessun alunno inserito.';
-    for (const studente of dati.studenti) {
+    if (!dati.alunni.length) elenco.textContent = 'Nessun alunno inserito.';
+    for (const alunno of dati.alunni) {
         const riga = document.createElement('li');
         const nome = document.createElement('span');
-        nome.textContent = studente.cognome + ' ' + studente.nome;
+        nome.textContent = alunno.cognome + ' ' + alunno.nome;
         riga.append(nome);
         riga.append(pulsante('Modifica', () => {
-            preparaModulo(studente);
+            preparaModuloAlunno(alunno);
             modulo.elements.nome.focus();
         }));
         riga.append(pulsante('Elimina', () => {
             if (confirm('Eliminare ' + nome.textContent + '?')) {
-                aggiornaAlunni({ azione: 'elimina', id_studente: studente.id });
+                aggiornaAlunni({ azione: 'elimina', id_alunno: alunno.id_alunno });
             }
         }));
         elenco.append(riga);
@@ -205,7 +205,7 @@ modulo.onsubmit = evento => {
     evento.preventDefault();
     const dati = Object.fromEntries(new FormData(modulo));
     dati.azione = inModifica ? 'modifica' : 'aggiungi';
-    if (inModifica) dati.id_studente = inModifica.id;
+    if (inModifica) dati.id_alunno = inModifica.id_alunno;
     aggiornaAlunni(dati);
 };
 
@@ -213,11 +213,11 @@ async function aggiornaAlunni(dati) {
     dati.id_classe = classeAttiva;
     salva.disabled = true;
     try {
-        const risposta = await api('studenti_classe.php', dati);
+        const risposta = await api('alunni_classe.php', dati);
         if (classeAttiva !== dati.id_classe) return;
         avviso.textContent = risposta.message;
-        if (dati.azione !== 'elimina' || inModifica?.id === dati.id_studente) {
-            preparaModulo();
+        if (dati.azione !== 'elimina' || inModifica?.id_alunno === dati.id_alunno) {
+            preparaModuloAlunno();
             modulo.elements.nome.focus();
         }
         await caricaAlunni();

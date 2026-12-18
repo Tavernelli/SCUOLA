@@ -1,6 +1,6 @@
-# School of Role
+# Registro di classe
 
-Un progetto per imparare come una pagina web comunica con PHP e MySQL. Un docente si registra, accede e gestisce le proprie classi. Può vedere gli studenti di ogni classe, rinominarla o eliminarla.
+Registro di classe è un progetto didattico per imparare come una pagina web comunica con PHP e MySQL. Ogni docente può creare, rinominare ed eliminare le proprie classi. Per ogni classe può inserire gli alunni, correggerne i dati e consultarne l'elenco in ordine alfabetico.
 
 **Prova veloce** — Crea un account con dati inventati, aggiungi la 3B, rinominala 4B e aggiorna la pagina. La classe resta perché è salvata nel database. Esci e accedi con un altro account. La lista sarà diversa.
 
@@ -15,7 +15,7 @@ Un progetto per imparare come una pagina web comunica con PHP e MySQL. Un docent
    Set-Location ProgettoScuola
    ```
 
-3. Apri [phpMyAdmin](http://localhost/phpmyadmin/), scegli **Importa** e carica [SchoolOfRole.sql](database/SchoolOfRole.sql). Crea il database `schoolofrole` e le tabelle mancanti. Se hai una versione precedente, fai prima una copia di sicurezza. Lo script non modifica la struttura delle tabelle esistenti e non trasferisce i vecchi giocatori.
+3. Apri [phpMyAdmin](http://localhost/phpmyadmin/), scegli **Importa** e carica [registro_classe.sql](database/registro_classe.sql). Crea il database `registro_classe` e le tabelle mancanti. Per aggiornare una versione precedente, conserva il vecchio database e trasferisci i dati prima di cambiare DB_NAME nel file .env.
 4. Se manca `.env`, esegui questi comandi nella cartella del progetto.
 
    ```powershell
@@ -32,14 +32,14 @@ Un progetto per imparare come una pagina web comunica con PHP e MySQL. Un docent
 Quando premi **Aggiungi classe**, [app.js](Frontend-client/app.js) legge il modulo e usa `fetch` per inviare una richiesta HTTP. Il corpo è JSON, un formato di testo per scambiare dati.
 
 ```http
-POST /ProgettoScuola/api/v1/new_classe.php
+POST /ProgettoScuola/api/v1/crea_classe.php
 Content-Type: application/json
 Authorization: Bearer <token ricevuto al login>
 
 {"nome_classe":"3B"}
 ```
 
-[auth.php](includes/auth.php) identifica il docente. [new_classe.php](api/v1/new_classe.php) controlla il nome e inserisce la classe usando l'ID del docente autenticato. [api.php](includes/api.php) contiene la connessione PDO, i controlli comuni e le risposte JSON. Nelle query i punti interrogativi sono segnaposto. PDO passa i valori separatamente dal codice SQL.
+[auth.php](includes/auth.php) identifica il docente. [crea_classe.php](api/v1/crea_classe.php) controlla il nome e inserisce la classe usando l'ID del docente autenticato. [api.php](includes/api.php) contiene la connessione PDO, i controlli comuni e le risposte JSON. Nelle query i punti interrogativi sono segnaposto. PDO passa i valori separatamente dal codice SQL.
 
 PHP risponde con il codice 201 e un messaggio. JavaScript richiede l'elenco aggiornato e crea una riga per ogni classe. Usa `textContent` per mostrare i nomi come testo. [index.html](Frontend-client/index.html) definisce i moduli e [style.css](Frontend-client/css/style.css) cura l'aspetto.
 
@@ -65,7 +65,7 @@ Le date sono espresse in secondi dal 1° gennaio 1970 UTC. Base64URL rende i dat
 4. PHP controlla il formato, accetta solo l'header previsto e ricalcola la firma con `JWT_SECRET`. Se qualcuno cambia l'ID nel payload, la firma non corrisponde più. Il confronto avviene con `hash_equals`.
 5. PHP verifica la scadenza e confronta l'hash del token con quello salvato. Il logout cancella l'hash. Un nuovo login lo sostituisce, quindi è attivo un solo token per docente. Chiudere la scheda rimuove la copia locale, mentre **Esci** chiede anche la revoca al server.
 
-La firma permette di identificare il docente. Per stabilire cosa può fare, il server controlla anche che la classe appartenga a lui tramite `fk_master`.
+La firma permette di identificare il docente. Per stabilire cosa può fare, il server controlla anche che la classe appartenga a lui tramite `id_docente`.
 
 ## API e operazioni CRUD
 
@@ -76,20 +76,21 @@ I file si trovano in [api/v1](api/v1). Le richieste POST usano JSON. Le prime tr
 | POST register.php | email, password, scuola | Crea un docente |
 | POST login.php | email, password | Restituisce il JWT |
 | GET scuole.php?search=roma | Almeno 3 lettere | Fino a 10 suggerimenti |
-| GET classi_master.php | Nessuno | Elenco e numero di studenti |
-| POST new_classe.php | nome_classe | Crea una classe |
-| POST update_classe.php | id_classe, nome_classe | Rinomina la classe |
-| POST delete_classe.php | id_classe | Elimina classe e studenti associati |
-| GET studenti_classe.php?id_classe=1 | ID nella URL | Elenca gli studenti |
+| GET classi_docente.php | Nessuno | Elenco e numero di alunni |
+| POST crea_classe.php | nome_classe | Crea una classe |
+| POST rinomina_classe.php | id_classe, nome_classe | Rinomina la classe |
+| POST elimina_classe.php | id_classe | Elimina classe e alunni associati |
+| GET alunni_classe.php?id_classe=1 | ID nella URL | Elenca gli alunni |
+| POST alunni_classe.php | id_classe, azione e dati dell'alunno | Aggiunge, modifica o elimina un alunno |
 | POST logout.php | `{}` | Revoca il token |
 
 CRUD indica le quattro operazioni sui dati. Create corrisponde a INSERT, Read a SELECT, Update a UPDATE e Delete a DELETE.
 
 ## Database e dati di esempio
 
-- **master** contiene i docenti. Ogni docente può avere più classi.
-- **gruppoClasse** collega ogni classe al docente tramite `fk_master`.
-- **studenti** collega ogni studente a una classe tramite `fk_classe`. Con `ON DELETE CASCADE` eliminare una classe elimina anche le righe dei suoi studenti.
+- **docenti** contiene gli account degli insegnanti. Ogni docente può avere più classi.
+- **classi** collega ogni classe al docente tramite `id_docente`.
+- **alunni** collega ogni alunno a una classe tramite `id_classe`. Con `ON DELETE CASCADE` eliminare una classe elimina anche le righe dei suoi alunni.
 
 ### Come inserire gli alunni
 
@@ -98,17 +99,11 @@ CRUD indica le quattro operazioni sui dati. Create corrisponde a INSERT, Read a 
 3. L'elenco ? ordinato per cognome. Per correggere un dato premi **Modifica**, poi **Salva modifiche**. Con **Annulla modifica** torni all'inserimento.
 4. **Elimina** chiede conferma prima di cancellare l'alunno. **Torna alle classi** aggiorna il conteggio.
 
-Il browser invia una POST a `studenti_classe.php` con `id_classe` e un campo `azione`. Per `aggiungi` servono nome e cognome. Per `modifica` serve anche `id_studente`. Per `elimina` basta indicare l'ID dello studente oltre alla classe e all'azione. PHP verifica che la classe sia del docente e che lo studente da modificare o eliminare appartenga a quella classe.
+Il browser invia una POST a `alunni_classe.php` con `id_classe` e un campo `azione`. Per `aggiungi` servono nome e cognome. Per `modifica` serve anche `id_alunno`. Per `elimina` basta indicare l'ID dell'alunno oltre alla classe e all'azione. PHP verifica che la classe sia del docente e che l'alunno da modificare o eliminare appartenga a quella classe.
 
 [sample/scuole.txt](sample/scuole.txt) contiene solo i nomi distinti ricavati dal campione MIUR 2023/24 del progetto originale. Puoi anche scrivere una scuola assente dall'elenco.
 
 ## Verifiche e problemi comuni
-
-Se usi il vecchio database, importa di nuovo lo script per creare la tabella `studenti` mancante. Se la colonna `master.email` è ancora di 50 caratteri, dopo il backup esegui in phpMyAdmin questa istruzione per accettare gli indirizzi più lunghi. Gli indirizzi già troncati vanno corretti manualmente.
-
-```sql
-ALTER TABLE schoolofrole.master MODIFY email VARCHAR(150) NOT NULL;
-```
 
 Se il login restituisce 200 ma l'elenco delle classi restituisce 401, verifica che Apache legga il file `.htaccess` nella cartella del progetto. La direttiva `SetEnvIf` passa a PHP l'intestazione `Authorization` contenente il JWT.
 

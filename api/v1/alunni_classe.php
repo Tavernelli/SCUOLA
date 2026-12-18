@@ -2,15 +2,15 @@
 require '../../includes/auth.php';
 $lettura = $_SERVER['REQUEST_METHOD'] === 'GET';
 $dati = richiesta($lettura ? 'GET' : 'POST');
-$id = docente()['id_master'];
+$id = docente()['id_docente'];
 
 $classe = idClasse($dati);
-if (!query('SELECT 1 FROM gruppoClasse WHERE id_gruppoClasse = ? AND fk_master = ?', [$classe, $id])->fetch()) {
+if (!query('SELECT 1 FROM classi WHERE id_classe = ? AND id_docente = ?', [$classe, $id])->fetch()) {
     errore('Classe non trovata', 404);
 }
 if ($lettura) {
-    $studenti = query('SELECT id, nome, cognome FROM studenti WHERE fk_classe = ? ORDER BY cognome, nome, id', [$classe]);
-    rispondi(['studenti' => $studenti->fetchAll()]);
+    $alunni = query('SELECT id_alunno, nome, cognome FROM alunni WHERE id_classe = ? ORDER BY cognome, nome, id_alunno', [$classe]);
+    rispondi(['alunni' => $alunni->fetchAll()]);
 }
 
 $azione = $dati['azione'] ?? '';
@@ -21,18 +21,18 @@ if ($azione !== 'elimina') {
     $cognome = campo($dati, 'cognome', 50);
 }
 if ($azione === 'aggiungi') {
-    query('INSERT INTO studenti (nome, cognome, fk_classe) VALUES (?, ?, ?)', [$nome, $cognome, $classe]);
+    query('INSERT INTO alunni (nome, cognome, id_classe) VALUES (?, ?, ?)', [$nome, $cognome, $classe]);
     rispondi(['message' => 'Alunno aggiunto'], 201);
 }
 
 // L'alunno deve appartenere alla classe autorizzata sopra.
-$alunno = filter_var($dati['id_studente'] ?? null, FILTER_VALIDATE_INT);
+$alunno = filter_var($dati['id_alunno'] ?? null, FILTER_VALIDATE_INT);
 if ($alunno < 1) errore('ID alunno non valido');
 if ($azione === 'modifica') {
-    $risultato = query('UPDATE studenti SET nome = ?, cognome = ? WHERE id = ? AND fk_classe = ?',
+    $risultato = query('UPDATE alunni SET nome = ?, cognome = ? WHERE id_alunno = ? AND id_classe = ?',
         [$nome, $cognome, $alunno, $classe]);
 } else {
-    $risultato = query('DELETE FROM studenti WHERE id = ? AND fk_classe = ?', [$alunno, $classe]);
+    $risultato = query('DELETE FROM alunni WHERE id_alunno = ? AND id_classe = ?', [$alunno, $classe]);
 }
 if (!$risultato->rowCount()) errore('Alunno non trovato', 404);
 rispondi(['message' => $azione === 'modifica' ? 'Alunno aggiornato' : 'Alunno eliminato']);

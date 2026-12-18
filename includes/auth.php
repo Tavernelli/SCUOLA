@@ -41,7 +41,7 @@ function docente() {
     if (($dati['exp'] ?? 0) <= time()) errore('Accesso scaduto', 401);
 
     // Il database permette di revocare il token anche prima della scadenza.
-    $utente = query('SELECT id_master, token FROM master WHERE id_master = ?', [$dati['sub']])->fetch();
+    $utente = query('SELECT id_docente, token FROM docenti WHERE id_docente = ?', [$dati['sub']])->fetch();
     if (!$utente || !hash_equals((string) $utente['token'], hash('sha256', $token))) {
         errore('Accesso revocato', 401);
     }

@@ -1,8 +1,8 @@
 <?php
 require '../../includes/auth.php';
 $dati = richiesta('POST');
-$id = docente()['id_master'];
+$id = docente()['id_docente'];
 
 $nome = campo($dati, 'nome_classe', 50);
-query('INSERT INTO gruppoClasse (nome_classe, fk_master) VALUES (?, ?)', [$nome, $id]);
+query('INSERT INTO classi (nome_classe, id_docente) VALUES (?, ?)', [$nome, $id]);
 rispondi(['message' => 'Classe creata'], 201);

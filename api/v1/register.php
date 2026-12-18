@@ -10,7 +10,7 @@ if (!is_string($password) || strlen($password) < 8 || strlen($password) > 72 || 
 }
 
 try {
-    query('INSERT INTO master (email, password, scuola) VALUES (?, ?, ?)',
+    query('INSERT INTO docenti (email, password, scuola) VALUES (?, ?, ?)',
         [$email, password_hash($password, PASSWORD_DEFAULT), $scuola]);
 } catch (PDOException $e) {
     if ($e->errorInfo[1] == 1062) errore('Email già registrata', 409);
