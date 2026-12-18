@@ -101,7 +101,13 @@ CRUD indica le quattro operazioni sui dati. Create corrisponde a INSERT, Read a 
 
 Il browser invia una POST a `alunni_classe.php` con `id_classe` e un campo `azione`. Per `aggiungi` servono nome e cognome. Per `modifica` serve anche `id_alunno`. Per `elimina` basta indicare l'ID dell'alunno oltre alla classe e all'azione. PHP verifica che la classe sia del docente e che l'alunno da modificare o eliminare appartenga a quella classe.
 
-[sample/scuole.txt](sample/scuole.txt) contiene solo i nomi distinti ricavati dal campione MIUR 2023/24 del progetto originale. Puoi anche scrivere una scuola assente dall'elenco.
+### Come si aggiornano le scuole
+
+Alla prima ricerca di almeno tre lettere e poi ogni sette giorni, [scuole.php](includes/scuole.php) controlla il [catalogo delle scuole statali del Ministero dell’Istruzione e del Merito](https://dati.istruzione.it/opendata/opendata/catalog/SCUANAGRAFESTAT) (SCUANAGRAFESTAT, licenza IODL 2.0). Se trova una nuova versione scarica il CSV, estrae i nomi degli istituti di riferimento e rimuove i duplicati. La ricerca avviene sul computer locale. Il testo digitato resta sul server del progetto.
+
+Servono cURL per PHP, accesso a Internet e permessi di scrittura nella cartella `sample`. I file `scuole.txt.cache*` sono locali e Git li ignora. Per forzare un controllo elimina solo `sample/scuole.txt.cache.controllo` e ripeti la ricerca.
+
+Se il portale non risponde, il sito usa l’ultimo elenco disponibile. La [copia inclusa](sample/scuole.txt) contiene 7.559 nomi distinti per il 2026/27, dati al 1° settembre 2026. Puoi anche scrivere una scuola assente dall'elenco.
 
 ## Verifiche e problemi comuni
 
