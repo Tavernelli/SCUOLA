@@ -1,6 +1,6 @@
 <?php
 require '../../includes/auth.php';
-$dati = richiesta('GET');
+richiesta('GET');
 $id = docente()['id_docente'];
 
 $classi = query('SELECT id_classe, nome_classe, COUNT(a.id_alunno) AS numero_alunni

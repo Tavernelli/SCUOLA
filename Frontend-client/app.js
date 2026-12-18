@@ -43,7 +43,7 @@ function cambiaModulo() {
     account.querySelector('button').textContent = titolo;
     cambia.textContent = registrazione ? 'Torna al login' : 'Crea un account';
     document.querySelector('#istituto').hidden = !registrazione;
-    scuola.required = registrazione;
+    scuola.disabled = !registrazione;
     account.elements.password.autocomplete = registrazione ? 'new-password' : 'current-password';
     account.elements.password.placeholder = registrazione ? 'Almeno 8 caratteri' : '';
     avviso.textContent = '';

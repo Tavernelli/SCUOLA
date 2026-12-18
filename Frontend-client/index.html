@@ -16,7 +16,7 @@
         <label>Email <input type="email" name="email" autocomplete="username" required></label>
         <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
         <label id="istituto" hidden>Scuola
-          <input name="scuola" list="scuole" maxlength="150" placeholder="Scrivi almeno tre lettere">
+          <input name="scuola" list="scuole" maxlength="150" placeholder="Scrivi almeno tre lettere" disabled required>
           <datalist id="scuole"></datalist>
         </label>
         <button>Accedi</button>
@@ -25,12 +25,12 @@
     </section>
     <section id="area" hidden>
       <div id="gestioneClassi">
-      <h1>Le mie classi</h1>
-      <form id="nuova">
-        <label>Nome della classe <input name="nome_classe" placeholder="Es. 3B" maxlength="50" required></label>
-        <button>Aggiungi classe</button>
-      </form>
-      <ul id="classi"></ul>
+        <h1>Le mie classi</h1>
+        <form id="nuova">
+          <label>Nome della classe <input name="nome_classe" placeholder="Es. 3B" maxlength="50" required></label>
+          <button>Aggiungi classe</button>
+        </form>
+        <ul id="classi"></ul>
       </div>
       <div id="registro" hidden>
         <button id="indietro">← Torna alle classi</button>
