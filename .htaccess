@@ -1,0 +1,7 @@
+Options -Indexes
+<FilesMatch "(?i)^\.env|\.sql$">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^\.git(/|$) - [F,NC]
+RewriteRule ^$ Frontend-client/index.html [R=302,L]

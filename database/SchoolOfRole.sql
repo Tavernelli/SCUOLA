@@ -1,0 +1,25 @@
+CREATE DATABASE IF NOT EXISTS schoolofrole CHARACTER SET utf8mb4;
+USE schoolofrole;
+
+CREATE TABLE IF NOT EXISTS master (
+  id_master INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  scuola VARCHAR(150) NOT NULL,
+  token VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS gruppoClasse (
+  id_gruppoClasse INT AUTO_INCREMENT PRIMARY KEY,
+  nome_classe VARCHAR(50) NOT NULL,
+  fk_master INT NOT NULL,
+  FOREIGN KEY (fk_master) REFERENCES master(id_master)
+);
+
+CREATE TABLE IF NOT EXISTS studenti (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(50) NOT NULL,
+  cognome VARCHAR(50) NOT NULL,
+  fk_classe INT NOT NULL,
+  FOREIGN KEY (fk_classe) REFERENCES gruppoClasse(id_gruppoClasse) ON DELETE CASCADE
+);

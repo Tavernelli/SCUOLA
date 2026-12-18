@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School of Role · Area docenti</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <strong>School of Role / Area docenti</strong>
+    <section id="accesso">
+      <h1>Accedi</h1>
+      <form id="account" method="post">
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+        <label id="istituto" hidden>Scuola
+          <input name="scuola" list="scuole" maxlength="150" placeholder="Scrivi almeno tre lettere">
+          <datalist id="scuole"></datalist>
+        </label>
+        <button>Accedi</button>
+      </form>
+      <button id="cambia">Crea un account</button>
+    </section>
+    <section id="area" hidden>
+      <h1>Le mie classi</h1>
+      <form id="nuova">
+        <label>Nome della classe <input name="nome_classe" placeholder="Es. 3B" maxlength="50" required></label>
+        <button>Aggiungi classe</button>
+      </form>
+      <ul id="classi"></ul>
+      <button id="esci">Esci</button>
+    </section>
+    <p id="avviso" role="status"></p>
+  </main>
+</body>
+</html>
