@@ -9,6 +9,7 @@ function mostraArea(aperta) {
     document.querySelector('#accesso').hidden = aperta;
     document.querySelector('#area').hidden = !aperta;
     if (!aperta) {
+        chiudiRegistro();
         sessionStorage.removeItem('token');
         document.querySelector('#classi').replaceChildren();
     }
@@ -119,15 +120,7 @@ async function caricaClassi() {
         const nome = document.createElement('span');
         nome.textContent = classe.nome_classe;
         riga.append(nome);
-        riga.append(pulsante('Studenti (' + classe.giocatori + ')', async () => {
-            try {
-                const dati = await api('studenti_classe.php?id_classe=' + id);
-                const nomi = dati.studenti.map(s => s.nome + ' ' + s.cognome);
-                avviso.textContent = nomi.join(', ') || 'Nessuno studente in questa classe.';
-            } catch (errore) {
-                segnala(errore);
-            }
-        }));
+        riga.append(pulsante('Gestisci alunni (' + classe.giocatori + ')', () => apriRegistro(classe)));
         riga.append(pulsante('Rinomina', () => {
             const nome = prompt('Nuovo nome della classe', classe.nome_classe);
             if (nome) modifica('update_classe.php', { id_classe: id, nome_classe: nome });
@@ -138,6 +131,100 @@ async function caricaClassi() {
             }
         }));
         lista.append(riga);
+    }
+}
+
+const registro = document.querySelector('#registro');
+const gestioneClassi = document.querySelector('#gestioneClassi');
+const modulo = document.querySelector('#alunno');
+const annulla = document.querySelector('#annulla');
+const salva = modulo.querySelector('button');
+const elenco = document.querySelector('#alunni');
+let classeAttiva = null;
+let inModifica = null;
+
+function preparaModulo(studente = null) {
+    inModifica = studente;
+    modulo.elements.nome.value = studente ? studente.nome : '';
+    modulo.elements.cognome.value = studente ? studente.cognome : '';
+    salva.textContent = studente ? 'Salva modifiche' : 'Aggiungi alunno';
+    annulla.hidden = !studente;
+}
+
+function chiudiRegistro() {
+    classeAttiva = null;
+    registro.hidden = true;
+    gestioneClassi.hidden = false;
+    elenco.replaceChildren();
+    preparaModulo();
+}
+
+document.querySelector('#indietro').onclick = () => {
+    chiudiRegistro();
+    avviso.textContent = '';
+    caricaClassi().catch(segnala);
+};
+
+annulla.onclick = () => preparaModulo();
+
+function apriRegistro(classe) {
+    classeAttiva = classe.id_gruppoClasse;
+    document.querySelector('#titoloClasse').textContent = 'Classe ' + classe.nome_classe;
+    avviso.textContent = '';
+    gestioneClassi.hidden = true;
+    registro.hidden = false;
+    modulo.elements.nome.focus();
+    caricaAlunni().catch(segnala);
+}
+
+async function caricaAlunni() {
+    const id = classeAttiva;
+    const dati = await api('studenti_classe.php?id_classe=' + id);
+    if (id !== classeAttiva) return;
+    elenco.replaceChildren();
+    if (!dati.studenti.length) elenco.textContent = 'Nessun alunno inserito.';
+    for (const studente of dati.studenti) {
+        const riga = document.createElement('li');
+        const nome = document.createElement('span');
+        nome.textContent = studente.cognome + ' ' + studente.nome;
+        riga.append(nome);
+        riga.append(pulsante('Modifica', () => {
+            preparaModulo(studente);
+            modulo.elements.nome.focus();
+        }));
+        riga.append(pulsante('Elimina', () => {
+            if (confirm('Eliminare ' + nome.textContent + '?')) {
+                aggiornaAlunni({ azione: 'elimina', id_studente: studente.id });
+            }
+        }));
+        elenco.append(riga);
+    }
+}
+
+modulo.onsubmit = evento => {
+    evento.preventDefault();
+    const dati = Object.fromEntries(new FormData(modulo));
+    dati.azione = inModifica ? 'modifica' : 'aggiungi';
+    if (inModifica) dati.id_studente = inModifica.id;
+    aggiornaAlunni(dati);
+};
+
+async function aggiornaAlunni(dati) {
+    dati.id_classe = classeAttiva;
+    salva.disabled = true;
+    try {
+        const risposta = await api('studenti_classe.php', dati);
+        if (classeAttiva !== dati.id_classe) return;
+        avviso.textContent = risposta.message;
+        if (dati.azione !== 'elimina' || inModifica?.id === dati.id_studente) {
+            preparaModulo();
+            modulo.elements.nome.focus();
+        }
+        await caricaAlunni();
+    } catch (errore) {
+        segnala(errore);
+    } finally {
+        salva.disabled = false;
     }
 }
 

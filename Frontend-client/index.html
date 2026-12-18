@@ -24,12 +24,26 @@
       <button id="cambia">Crea un account</button>
     </section>
     <section id="area" hidden>
+      <div id="gestioneClassi">
       <h1>Le mie classi</h1>
       <form id="nuova">
         <label>Nome della classe <input name="nome_classe" placeholder="Es. 3B" maxlength="50" required></label>
         <button>Aggiungi classe</button>
       </form>
       <ul id="classi"></ul>
+      </div>
+      <div id="registro" hidden>
+        <button id="indietro">← Torna alle classi</button>
+        <h1 id="titoloClasse"></h1>
+        <form id="alunno">
+          <label>Nome <input name="nome" maxlength="50" required></label>
+          <label>Cognome <input name="cognome" maxlength="50" required></label>
+          <button type="submit">Aggiungi alunno</button>
+          <button type="button" id="annulla" hidden>Annulla modifica</button>
+        </form>
+        <h2>Alunni della classe</h2>
+        <ul id="alunni"></ul>
+      </div>
       <button id="esci">Esci</button>
     </section>
     <p id="avviso" role="status"></p>

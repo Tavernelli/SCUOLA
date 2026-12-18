@@ -91,12 +91,14 @@ CRUD indica le quattro operazioni sui dati. Create corrisponde a INSERT, Read a 
 - **gruppoClasse** collega ogni classe al docente tramite `fk_master`.
 - **studenti** collega ogni studente a una classe tramite `fk_classe`. Con `ON DELETE CASCADE` eliminare una classe elimina anche le righe dei suoi studenti.
 
-L'interfaccia consente la consultazione degli studenti. Per aggiungere uno studente di prova, crea prima la classe, poi esegui in phpMyAdmin la prima query. Nella seconda sostituisci 1 con l'ID della tua classe.
+### Come inserire gli alunni
 
-```sql
-SELECT id_gruppoClasse, nome_classe FROM gruppoClasse;
-INSERT INTO studenti (nome, cognome, fk_classe) VALUES ('Ada', 'Rossi', 1);
-```
+1. Crea una classe e premi **Gestisci alunni (0)** accanto al suo nome.
+2. Scrivi nome e cognome e premi **Aggiungi alunno**. Il modulo si svuota per il prossimo inserimento.
+3. L'elenco ? ordinato per cognome. Per correggere un dato premi **Modifica**, poi **Salva modifiche**. Con **Annulla modifica** torni all'inserimento.
+4. **Elimina** chiede conferma prima di cancellare l'alunno. **Torna alle classi** aggiorna il conteggio.
+
+Il browser invia una POST a `studenti_classe.php` con `id_classe` e un campo `azione`. Per `aggiungi` servono nome e cognome. Per `modifica` serve anche `id_studente`. Per `elimina` basta indicare l'ID dello studente oltre alla classe e all'azione. PHP verifica che la classe sia del docente e che lo studente da modificare o eliminare appartenga a quella classe.
 
 [sample/scuole.txt](sample/scuole.txt) contiene solo i nomi distinti ricavati dal campione MIUR 2023/24 del progetto originale. Puoi anche scrivere una scuola assente dall'elenco.
 
