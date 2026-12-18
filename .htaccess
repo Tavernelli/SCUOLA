@@ -1,4 +1,6 @@
 Options -Indexes
+# Rende disponibile a PHP il token inviato dal browser su XAMPP.
+SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
 <FilesMatch "(?i)^\.env|\.sql$">
     Require all denied
 </FilesMatch>

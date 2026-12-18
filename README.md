@@ -102,6 +102,14 @@ INSERT INTO studenti (nome, cognome, fk_classe) VALUES ('Ada', 'Rossi', 1);
 
 ## Verifiche e problemi comuni
 
+Se usi il vecchio database, importa di nuovo lo script per creare la tabella `studenti` mancante. Se la colonna `master.email` è ancora di 50 caratteri, dopo il backup esegui in phpMyAdmin questa istruzione per accettare gli indirizzi più lunghi. Gli indirizzi già troncati vanno corretti manualmente.
+
+```sql
+ALTER TABLE schoolofrole.master MODIFY email VARCHAR(150) NOT NULL;
+```
+
+Se il login restituisce 200 ma l'elenco delle classi restituisce 401, verifica che Apache legga il file `.htaccess` nella cartella del progetto. La direttiva `SetEnvIf` passa a PHP l'intestazione `Authorization` contenente il JWT.
+
 Apri gli strumenti sviluppatore del browser con F12 e scegli **Rete**. Osserva le richieste mentre usi l'app. Evita di condividere schermate con password o token.
 
 - **400** indica dati non validi. Controlla i campi del modulo.
